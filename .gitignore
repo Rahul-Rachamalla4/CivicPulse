@@ -1,0 +1,19 @@
+# data never goes into Git
+data/raw/*
+data/clean/*
+!data/raw/.gitkeep
+!data/clean/.gitkeep
+*.parquet
+*.duckdb
+*.db
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# secrets
+.env
+*.key
+# notebooks: clear outputs before committing
+.ipynb_checkpoints/
+logs/*.log

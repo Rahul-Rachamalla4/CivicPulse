@@ -1,0 +1,14 @@
+# Core data stack
+duckdb>=0.10.0
+polars>=0.20.0
+pandas>=2.0.0
+pandera>=0.18.0
+
+# Dashboard
+streamlit>=1.33.0
+
+# Testing
+pytest>=8.0.0
+
+# Utilities (used in ingest hash and future PII scan)
+# No extras needed for stdlib hashlib, pathlib, logging
