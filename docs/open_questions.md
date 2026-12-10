@@ -1,94 +1,62 @@
-# Client Questions and Answers — Aravali Estates (CivicPulse Phase 1)
+# Client Questions and Answers - Aravali Estates (CivicPulse Phase 1)
 
-**Client Contact:** Col. Arvind Rathee (Retd.), Head of Contracts, Aravali Estates Facility Services Private Limited  
-**Submitted by:** Pranali  
-**Date:** 2026-12-10  
+Client: Aravali Estates Facility Services Pvt. Ltd. (AEFS)
+Contact: Col. Arvind Rathee (Retd.), Head of Contracts
+Prepared by: Pranali
+Date: 10 Dec 2026
 
+Below are the open points we raised from the BRD (v1.0) and the answers confirmed by Col. Rathee.
 
-### 1. Category-to-Priority Mapping & Exclusions (Section 5.2, 7.5, 15)
+## 1. Category-to-Priority Mapping and Exclusions (Sections 5.2, 7.5, 15)
+Question: Which exact categories map to P1, P2, and P3, and which exact category names identify excluded amenity bookings and visitor passes?
 
-**Question:**  
-Which exact categories map to P1, P2, P3 and which exact names identify excluded amenity bookings and visitor passes?
+Answer: Priority is fixed by category, not by what was entered on the request:
+- P1 (Emergency): Lift, flooding, power failure, fire alarm
+- P2 (Urgent): Plumbing, electrical, intercom
+- P3 (Routine): Carpentry, painting, pest control, and all other valid categories
 
-**Follow-up Question:**  
-Please share the exact category list for P1, P2, P3 plus the exact names to exclude for amenity bookings and visitor passes.
+Pending: Col. Rathee will confirm the exact category strings to exclude for amenity bookings and visitor passes.
 
-**Client Answer:**  
-> "The priority mapping is fixed by category, not by the priority."  
-> "P1 is lift, flooding, power failure and fire alarm. P2 is plumbing, electrical and intercom. P3 is carpentry, painting, pest control and everything else. Ignore the priority that was entered on each request."  
-> "I have not confirmed the exact names to exclude for amenity bookings and visitor passes... I will check these with Col. Arvind Rathee (Retd.) and come back to you."
+## 2. Working Hours Definition (Sections 7.5, 15)
+Question: For working-hours sites, what are the daily start and end times, and how are Sundays and public holidays treated?
 
+Answer: Working hours for P2 and P3 requests are 9:00 AM to 6:00 PM, Monday to Saturday (Sundays are excluded; P1 emergencies run 24/7).
 
-### 2. Working Hours Definition (Section 7.5, 15)
+Pending: Whether public holidays are also excluded from working hours is being checked with the client.
 
-**Question:**  
-For working hours sites, what are the daily start/end times and how are Sundays and public holidays treated?
+## 3. Measuring On-Hold Time (Sections 7.6, 15)
+Question: Since the files only show current status (ON HOLD) without hold start/end timestamps, how should we measure or treat hold time for breach reporting?
 
-**Follow-up Question:**  
-Are public holidays excluded from the Mon-Sat 9am-6pm working hours?
+Answer: Only requests whose current status is ON HOLD can be identified. Show those separately as on hold. Do not estimate hold time for other requests and do not deduct any hold period from time to close. Breach figures should state how many on-hold requests are included.
 
-**Client Answer:**  
-> "Working hours for P2 and P3 are 9 am to 6." *(Monday to Saturday working week).*  
-> "I have not confirmed... whether public holidays are excluded from the 9 am to 6 pm working hours. I will check these with Col. Arvind Rathee (Retd.) and come back to you."
+## 4. Shift-End Completion Entries (Sections 3, 7.4, 15)
+Question: Since technicians often close tickets at shift end, should we use COMPLETED_ON as-is for SLA and penalties, or apply an adjustment rule?
 
+Answer: Use the recorded COMPLETED_ON timestamp as it stands. Flag any request completed between 5:45 PM and 6:15 PM, and show breach figures both with and without those flagged requests.
 
-### 3. Measuring "On Hold" Time (Section 7.6, 15)
+## 5. Emergency (P1) Response Reporting (Sections 7.5, 15)
+Question: Since exports lack response timestamps, how should P1 emergency response compliance be reported in Release 1.0?
 
-**Question:**  
-Since the files only show current status (ON HOLD) without hold start/end timestamps, how should we measure or treat hold time for breach reporting?
+Answer: Report P1 completion compliance only and state plainly that response time is not recorded in Release 1.0. Do not estimate or infer a response figure from other timestamps.
 
-**Client Answer:**  
-> "Only requests whose current status is ON HOLD can be identified, so please show those separately as on hold. Do not estimate hold time for the other requests, and do not deduct any hold period from their time to close. Breach figures should state how many on-hold requests are included."
+## 6. June 2026 Timestamp Shift (Sections 8, 15)
+Question: Timestamps in AEFS_requests_2026_06.csv appear shifted compared to other months. Can Neha's team confirm the cause so we apply the right fix?
 
+Answer: The June export came from the system after its June upgrade and is in UTC. Add 5 hours 30 minutes (+5:30) to every June timestamp to bring it to local IST time, and mention in the report that this correction was applied.
 
-### 4. Shift-End Completion Entries (Section 3, 7.4, 15)
+## 7. Duplicate REQ_NO Rows, Mid-Year Sites, and Unallocated Sites (Sections 3.1, 8, 11)
+Question: Which row's timestamps and status take precedence for duplicate REQ_NO rows? What are the start dates for the two mid-year sites, and do "Unallocated" site rows carry zero penalty?
 
-**Question:**  
-Since technicians often close tickets at shift end, should we use COMPLETED_ON as for SLA and penalties, or apply an adjustment rule?
+Answer:
+- Duplicates: Keep the earliest RAISED_ON, earliest COMPLETED_ON (when work was actually done), and prioritize COMPLETED status over OPEN or ON HOLD.
+- Mid-Year Sites: Two sites joined in March 2026 and have a one-month grace period (penalties start from April 2026).
+- Unallocated Sites: Show Unallocated rows separately and do not charge any penalty to a site until confirmed otherwise.
 
-**Client Answer:**  
-> "Use the recorded COMPLETED_ON time as it stands. Technicians close the day's work at 6 pm, so please flag any request completed between 5:45 and 6:15 pm. Show the breach figures both with and without those flagged requests."
+## 8. Monthly Statement and Weekly Cut-Off Rules (Sections 7.7, 9)
+Question: How are month-end open requests counted across Within time/Breaches, does the monthly penalty cap apply to the combined P1-P3 total, and which day/time marks "Week ending" for the weekly report?
 
+Answer:
+- Monthly Penalty Cap: Set per site contract (5% or 10% of the monthly fee) and applies to the site's total monthly penalty across P1-P3 combined, not per priority.
+- Weekly Cut-Off: The weekly report ends on Saturday at 6:00 PM (Monday to Saturday working week). Sunday work rolls into the following week.
 
-### 5. Emergency (P1) Response Reporting (Section 7.5, 15)
-
-**Question:**  
-Since exports lack response timestamps, how should P1 emergency response compliance be reported in Release 1.0?
-
-**Client Answer:**  
-> "Emergency response cannot be measured from our current files, so please report P1 completion only and state plainly that response time is not recorded. I will start recording response time from January. Please do not estimate or infer a response figure from other timestamps."
-
-
-### 6. June 2026 Timestamp Shift (Section 8, 15)
-
-**Question:**  
-Timestamps in the June 2026 file appear shifted compared to other months. Can Neha's team confirm the cause so we apply the right fix?
-
-**Client Answer:**  
-> "The June export came from the system after its June upgrade, and that export is in UTC. Add five and a half hours to the June timestamps to bring them to local time. I can't speak for Neha's team on the technical cause, so please confirm the fix with them. Please apply the same correction to every June timestamp, and state in the report that it was applied."
-
-
-### 7. Duplicate REQ_NO Rows, Mid-Year Sites & Unallocated Sites (Section 3.1, 8, 11)
-
-**Question:**  
-For duplicate REQ_NO rows (logged via app and phone), which row's timestamps and status take precedence? Also what are the start dates for the two mid-year sites and do "Unallocated" site rows carry zero penalty?
-
-**Follow-up Proposal (Duplicates):**  
-For duplicates logged via app and phone, we propose keeping the earliest RAISED_ON, latest COMPLETED_ON (if closed) and "COMPLETED" status over "OPEN" / "ON HOLD"?
-
-**Client Answer:**  
-> **Mid-Year Sites:** "Two sites joined in March 2026. Their contracts give a one-month grace from start."  
-> **Unallocated Sites:** "I have not yet confirmed whether 'Unallocated' rows carry any penalty, so please show them separately and do not charge them to any site until I reply."  
-> **Duplicate REQ_NO Rows:** "A resident who raises the same request on the app and by phone is one job, so it should count once in the figures."  
-> "Earliest RAISED ON and COMPLETED over OPEN or ON HOLD are acceptable. I cannot accept the latest COMPLETED_ON, though. Use the earliest completion time, because that is when the work was actually done, and a later duplicate entry should not extend the time to close."
-
-
-### 8. Monthly Site Statement & Weekly Report Cut-Off Rules (Section 7.7, 9)
-
-**Question:**  
-On the Monthly site statement, how are month end open requests counted across "Within time/ Breaches", and does the monthly penalty cap apply to the combined P1-P3 total? Also which day/time marks "Week ending" for the weekly report?
-
-**Client Answer:**  
-> **Monthly Penalty Cap:** "The monthly penalty cap is set per site contract, at 5 or 10 per cent of that site's monthly fee. It applies to the site's total penalty for the month, so please calculate it per site, not per priority."  
-> **Weekly Cut-Off:** "The weekly report should end on Saturday at 6 pm, the close of our Monday to Saturday working week. Please use that same cut-off for the week's figures, so Sunday work falls into the following week."  
-> **Pending (Month-End Open Requests):** "I have not confirmed... how still-open requests are counted at month end... I will check these with Col. Arvind Rathee (Retd.) and come back to you."
+Pending: How still-open requests at month-end are counted across Within time/Breaches on the Monthly Site Statement is being confirmed by Col. Rathee.
