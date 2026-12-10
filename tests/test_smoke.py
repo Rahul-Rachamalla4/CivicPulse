@@ -9,7 +9,7 @@ def test_python_version():
 
 
 def test_pipeline_stub_exits_zero():
-    r = subprocess.run([sys.executable, "-m", "pipeline.run_all"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "run_pipeline.py"], capture_output=True, text=True)
     assert r.returncode == 0 and "stub OK" in r.stdout
 
 
