@@ -1,4 +1,18 @@
-# data never goes into Git
+# ── Virtual environments ─────────────────────────────────────────────────────
+.venv/
+venv/
+
+# ── Python cache ──────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# ── Secrets and environment variables ────────────────────────────────────────
+.env
+*.key
+
+# ── Data files (never committed — mount at runtime or download locally) ───────
 data/raw/*
 data/clean/*
 !data/raw/.gitkeep
@@ -6,14 +20,10 @@ data/clean/*
 *.parquet
 *.duckdb
 *.db
-# python
-.venv/
-__pycache__/
-*.pyc
-.pytest_cache/
-# secrets
-.env
-*.key
-# notebooks: clear outputs before committing
+
+# ── Notebook checkpoints ──────────────────────────────────────────────────────
 .ipynb_checkpoints/
+*.ipynb_checkpoints/
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
 logs/*.log

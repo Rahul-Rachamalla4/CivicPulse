@@ -1,124 +1,188 @@
-# CivicPulse — Phase 1: Data Foundation and Service Analytics
+# CivicPulse
 
-**Client:** Aravali Estates Facility Services Pvt Ltd (simulated)  
-**Release target:** v1.0.0  
-**Objective:** Build a trusted analytical base from 12 months of service data across
-14 Gurugram societies, so the client can verify association penalty deductions and
-present evidence at two contract renewals in March.
+A team Python project for analysing service-request data.  
+Stack: Python 3.11+, DuckDB, Polars, pandas, pandera, Streamlit, pytest, Docker, GitHub Actions.
 
 ---
 
-## Stack
-Python 3.11+, DuckDB over Parquet, Polars / pandas, pandera, Streamlit, pytest, Docker, GitHub Actions
+## 1. Install the tools
 
----
+Install each tool before you clone the repository.
 
-## Quick start (Windows PowerShell)
+| Tool | Minimum version | Download |
+|------|-----------------|---------|
+| Python | 3.11 | https://www.python.org/downloads/ |
+| Git | any recent | https://git-scm.com/downloads |
+| Docker Desktop | any recent | https://www.docker.com/products/docker-desktop |
+| VS Code | any recent | https://code.visualstudio.com/ |
+
+After installing, confirm both are on your PATH:
 
 ```powershell
-# 1. Create and activate a virtual environment
+python --version && git --version
+```
+
+Expected output: `Python 3.11.x` (or newer) and `git version 2.x.x`.
+
+---
+
+## 2. Clone the team repository
+
+**One teammate** creates the GitHub repository:
+
+1. Go to https://github.com/new.
+2. Name the repository `CivicPulse`, set it to **Private**.
+3. Push the existing local project: follow the commands GitHub shows under *"push an existing repository"*.
+4. Go to **Settings → Branches** and add a branch protection rule for `main`:
+   - Require a pull request before merging.
+   - Require at least one approving review.
+5. Go to **Settings → Collaborators** and invite every teammate by their GitHub username.
+
+**Every other teammate** then clones:
+
+```powershell
+git clone <your-team-repo-url>
+cd CivicPulse
+```
+
+---
+
+## 3. Make a virtual environment
+
+Run these commands from the project root on **Windows PowerShell**:
+
+```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Run the pipeline stub (prints "stub OK" and exits 0)
-python -m pipeline.run_all
-# OR (if you have make installed)
-make run
-
-# 4. Run tests
-python -m pytest -q
-# OR
-make test
 ```
 
-**No `make` on Windows?** Use `run.ps1`:
+If PowerShell blocks the script, run this once first:
+
 ```powershell
-.\run.ps1              # full pipeline
-.\run.ps1 test         # pytest
-.\run.ps1 dashboard    # start Streamlit
-.\run.ps1 ingest data\raw\<file>   # load one month
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
+
+Verify the environment is using Python 3.11 or newer:
+
+```powershell
+python --version
+```
+
+The path shown by `where python` should be inside `.venv\Scripts\`.
 
 ---
 
-## Mac / Linux
+## 4. Install and lock the packages
 
-```bash
-source .venv/bin/activate
+Install the project dependencies:
+
+```powershell
+pip install duckdb polars pandas pandera streamlit pytest
+```
+
+Lock the exact versions so every teammate uses the same packages:
+
+```powershell
+pip freeze > requirements.txt
+```
+
+Commit `requirements.txt` to Git. To restore the same environment on another machine:
+
+```powershell
 pip install -r requirements.txt
-make run       # or: python -m pipeline.run_all
-make test
 ```
 
 ---
 
-## Available `make` targets
+## 5. Get one month of data
 
-| Target | What it does |
-|--------|-------------|
-| `make run` | Full pipeline: ingest → validate → build tables (stub in Week 1) |
-| `make ingest FILE=data/raw/<file>` | Load one monthly file (safe to repeat) |
-| `make validate` | Run validation checks |
-| `make dashboard` | Start Streamlit dashboard on http://localhost:8501 |
-| `make test` | Run pytest |
+1. Go to the NYC TLC trip record page:  
+   https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+
+2. Download **one month** of Yellow Taxi Trip Records (`.parquet` format).
+
+3. Download the **Taxi Zone Lookup** CSV from the same page.
+
+4. Place both files in `data/raw/`.
+
+Data files must **never** be committed to Git. They are listed in `.gitignore` and must be downloaded locally by each team member. Mount the `data/` directory at runtime when using Docker.
 
 ---
 
-## Docker
+## 6. One command per step
 
-```bash
-# Build
-docker build -t civicpulse .
+The pipeline is designed to run in three stages. Future `make` targets are:
 
-# Run pipeline (mount your data directory)
-docker run --rm -v "$(pwd)/data:/app/data" civicpulse
-
-# Run dashboard
-docker run --rm -p 8501:8501 -v "$(pwd)/data:/app/data" civicpulse \
-    streamlit run dashboard/app.py --server.address=0.0.0.0
+```powershell
+make ingest      # load raw files into DuckDB
+make validate    # run data-quality checks
+make dashboard   # start the Streamlit dashboard
 ```
 
-To deploy on Streamlit Community Cloud: push to GitHub, connect the repo at
-https://share.streamlit.io, set the main file to `dashboard/app.py`.
+These targets are stubs or not yet fully implemented. For the current Week 1 task, the working command is:
+
+```powershell
+python run_pipeline.py
+```
+
+Expected output:
+
+```
+CivicPulse pipeline stub OK (Python 3.11.x)
+Next steps: ingest -> validate -> build SQL tables -> dashboard
+```
+
+This command exits with code 0 and confirms the environment is correctly set up. Full ingestion, validation, and dashboard functionality will be added in later weeks.
 
 ---
 
-## Folder layout
+## 7. Test on every push
+
+GitHub Actions runs `pytest` automatically on every push to any branch and on every pull request targeting `main`. The workflow file is at `.github/workflows/ci.yml`.
+
+Tests use **synthetic data only** — never real data files.
+
+The core row-count invariant that will be enforced once real validation is in place:
+
+```
+input rows = loaded rows + quarantined rows
+```
+
+This guarantees no rows are silently dropped. A failing row is quarantined with a reason code rather than deleted.
+
+To run the test suite locally:
+
+```powershell
+python -m pytest -q
+```
+
+---
+
+## Folder structure
 
 ```
 pipeline/      ingest.py, validate.py — loading and checking
-sql/           warehouse table definitions (facts, dimensions, daily)
-metrics/       every metric defined once, imported everywhere
-dashboard/     Streamlit app
-tests/         unit tests (synthetic data only, never real files)
-docs/          open_questions.md, requirements_summary.md, design.md, report.md
-data/raw/      raw monthly files  ← NOT in Git, mount at runtime
-data/clean/    DuckDB database    ← NOT in Git, mount at runtime
-notebooks/     exploration only   ← clear outputs before committing
+sql/           warehouse table definitions (facts, dimensions, hourly demand)
+metrics/       metric definitions (placeholder)
+dashboard/     Streamlit app stub
+tests/         unit tests (synthetic data only)
+notebooks/     exploration — clear outputs before committing
+data/raw/      raw monthly files  ← NOT in Git
+data/clean/    DuckDB database    ← NOT in Git
+.github/       GitHub Actions CI workflow
 ```
 
 ---
 
-## Team workflow
+## Team Git workflow
 
-- One branch per task: `task/<name>` — never commit directly to `main`.
-- Pull request + one reviewer before merging.
-- Small commits with imperative messages (`Add idempotent month loader`).
-- Never commit: data files, `*.parquet`, `*.duckdb`, `.env`, secrets, notebooks with outputs.
-- CI runs `pytest` on every push (see `.github/workflows/ci.yml`).
-
----
-
-## Documentation
-
-| File | Contents |
-|------|----------|
-| `docs/open_questions.md` | Questions for the client before Week 2 coding starts |
-| `docs/requirements_summary.md` | Client question, functional requirements, data dictionary, traceability |
-| `docs/design.md` | Data flow diagram, table list, metric definitions, validation rules, risks |
-| `docs/reproduce_figures.md` | SQL queries that reproduce every dashboard figure (Week 3) |
-| `docs/report.md` | Findings report for client management (Week 4) |
-| `docs/mentor_notes.md` | Module-by-module explanation + 10 review Q&A for the intern (Week 4) |
+1. One repository for the entire team.
+2. Every teammate commits using their own GitHub account.
+3. Never commit directly to `main`.
+4. Create a branch for each task: `task/<short-name>` (e.g. `task/add-ingest`).
+5. Open a Pull Request for every task.
+6. Request a teammate's review before merging.
+7. Use small commits with clear messages (e.g. `Add pipeline stub entry point`).
+8. Never commit passwords, API keys, tokens or credentials.
+9. Never commit raw data files or notebooks with large outputs.
+10. Clear notebook outputs before committing.
