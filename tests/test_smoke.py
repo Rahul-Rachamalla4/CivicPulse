@@ -13,6 +13,14 @@ def test_pipeline_stub_exits_zero():
     assert r.returncode == 0 and "stub OK" in r.stdout
 
 
+def test_pipeline_stub_prints_original_output():
+    """Verify python run_pipeline.py with no args still prints original two lines"""
+    r = subprocess.run([sys.executable, "run_pipeline.py"], capture_output=True, text=True)
+    assert r.returncode == 0
+    assert "stub OK" in r.stdout
+    assert "Next steps:" in r.stdout
+
+
 def test_loading_twice_changes_nothing(tmp_path):
     f = tmp_path / "m.csv"
     f.write_text("id,val\n1,a\n2,b\n3,c\n")
