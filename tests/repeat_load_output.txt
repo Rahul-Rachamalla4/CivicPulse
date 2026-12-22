@@ -131,7 +131,8 @@ tests\test_repeat_load.py:95:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 self = <encodings.cp1252.IncrementalEncoder object at 0x000001ADEEE26270>
-input = '\\r\\n\u2705 All assertions passed!', final = False
+input = '\\r\\n\u2705 All assertions passed!', final = True
+
 
     def encode(self, input, final=False):
 >       return codecs.charmap_encode(input,self.errors,encoding_table)[0]
