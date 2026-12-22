@@ -134,6 +134,30 @@ Next steps: ingest -> validate -> build SQL tables -> dashboard
 
 This command exits with code 0 and confirms the environment is correctly set up. Full ingestion, validation, and dashboard functionality will be added in later weeks.
 
+### AEFS monthly load
+
+To load one AEFS monthly service-request CSV into DuckDB:
+
+```powershell
+python run_pipeline.py ingest
+```
+
+This command:
+- Finds the first monthly file matching `AEFS_requests_20??_??.csv` in `data/raw/`
+- Parses three mixed timestamp formats: `dd-mm-yyyy HH:MM`, `dd/mm/yy HH:MM AM/PM`, `yyyy-mm-ddTHH:MM:SS`
+- Validates rows and splits into loaded vs set-aside (missing req_no, bad timestamps, completed_before_raised, duplicate_req_no)
+- Loads into DuckDB in one transaction (idempotent: safe to re-run)
+- Prints a run_log entry showing rows_read, rows_loaded, rows_set_aside, and a breakdown by reject reason
+
+Expected run_log row for `AEFS_requests_2025_11.csv`:
+
+```
+run_id  run_at                      source_file                rows_read  rows_loaded  rows_set_aside  status
+1       2026-12-18 19:42:18.472316  AEFS_requests_2025_11.csv  2321       2230         91              loaded
+```
+
+The reconciliation invariant `rows_read = rows_loaded + rows_set_aside` is enforced before commit.
+
 ---
 
 ## 7. Test on every push
