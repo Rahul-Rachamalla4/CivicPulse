@@ -59,4 +59,51 @@ Answer:
 - Monthly Penalty Cap: Set per site contract (5% or 10% of the monthly fee) and applies to the site's total monthly penalty across P1-P3 combined, not per priority.
 - Weekly Cut-Off: The weekly report ends on Saturday at 6:00 PM (Monday to Saturday working week). Sunday work rolls into the following week.
 
+<<<<<<< Updated upstream
 Pending: How still-open requests at month-end are counted across Within time/Breaches on the Monthly Site Statement is being confirmed by Col. Rathee.
+=======
+Pending: How still-open requests at month-end are counted across Within time/Breaches on the Monthly Site Statement is being confirmed by Col. Rathee.
+
+---
+
+## 9. Week 3 Change Request — Restated Hold-Exclusion View (Renewal Talks)
+- Date raised:** 19 December 2026
+- Response date:** 20 December 2026 (within two working days)
+
+- Client request: One association agreed in renewal talks that time waiting for the resident will not count, provided it is evidenced. From January 2027, technicians will record hold start and end timestamps. For the past year, restate breaches for that one site assuming every request that ended on hold is excluded.
+- Agreed scope (what changes in the workbook and dashboard):
+  - Applies only to that one association; every other site's figures remain unchanged.
+  - Excludes only requests that ended on hold (the only on-hold requests identifiable in the past year's exports).
+  - Shown side by side with the official baseline figures in a separate restated view—it does not replace the baseline, which stays completely untouched.
+  - Includes a reproducing SQL query so the client can verify the restated breach count against the baseline.
+- Effort: Approximately 0.5 day (update `metrics/measures.py`, add a unit test, and display the side-by-side comparison on the dashboard and workbook).
+- Risk & mandatory limitation note (must appear directly on the view itself):
+  > Hold start and end timestamps are not recorded until January. Because of that, for the past year we can only identify requests that ended on hold; we cannot identify requests that went on hold earlier and later closed, and hold time for those other requests must not and will not be estimated. As a result, the restated breach figure is an incomplete historical view and should be used with this limitation note in the renewal talks.
+- Status: Scope and risk **accepted** by the client (Col. Arvind Rathee (Retd.)). Pending written confirmation of the exact `SITE` name from the monthly files against the contract list before release.
+
+
+## 10. Follow-up Client Clarifications (26 December 2026)
+
+## Q: What are exact category names to exclude for amenity bookings and visitor passes?
+Client:
+> Amenity bookings and visitor passes are not excluded under our requirements. The only exclusion for the restated view is requests that ended on hold, at that one site.
+
+(Note: This conflicts with BRD Section 5.2 and Business Rule 4, which state amenity bookings and visitor passes are excluded from every measure. Recorded here as-is pending final written alignment.)
+
+## Q: Whether public holidays are excluded from Mon-Sat 9am - 6pm working hours?
+Client:
+> I have not set a public holiday exception, so the rule is Monday to Saturday, 9 am to 6 pm, for P2 and P3 at the four sites whose contracts say so. P1 runs on the clock at all times. I will check each of those four contracts for any holiday wording and confirm in writing. Until then, do not exclude holidays, but please flag any requests that fall on a public holiday so I can see their effect.
+
+## Q: How month-end open requests are counted across "Within time/ Breaches"?
+Client:
+> Open requests at month end should appear as open backlog, not in "Within time" or "Breaches." An open request already past its time allowed at month end counts as a breach. The monthly statement format is the reference, so if it sets a different treatment, follow the format and tell me where it differs. I will confirm this in writing against the contract wording for each site.
+
+### Q: Exact "SITE" name confirmation for the Week 3 restated hold-exclusion view?
+Client:
+> I will confirm the exact site name in writing, as it appears on that association's contract, so the filter matches the contract and the site column in the data. Please do not apply the restated view by guessing or shortening the name. If you need it before the December release, tell me the date and I will send it then.
+
+## Q: Please get me this by tomorrow that is 27th December 2026.
+Client:
+> I will send the exact site name in writing by the end of tomorrow, 27 December 2026, as it appears on that association's contract. Until then, please keep the site as a setting you can change, not a hard-coded name. The restated view applies only to that one site.
+
+>>>>>>> Stashed changes
