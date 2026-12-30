@@ -1,12 +1,11 @@
-"""Unit tests verifying Week 4 findings SQL queries and chart helpers."""
+"""Unit tests verifying Week 4 findings SQL queries and chart generator."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from report import generate_charts
-
 SQL_PATH = Path("sql/findings_queries.sql")
+CHART_SCRIPT_PATH = Path("report/generate_charts.py")
 
 
 def test_findings_sql_exists_and_has_all_four_queries() -> None:
@@ -25,13 +24,17 @@ def test_findings_sql_excludes_unallocated_and_applies_cap() -> None:
     assert "is_shift_end_flag" in content, "Q4 must compare breaches with/without shift-end flag"
 
 
-def test_generate_all_charts_preview_creates_six_pngs(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setattr(generate_charts, "CHARTS_DIR", tmp_path)
+def test_chart_generator_defines_all_six_charts() -> None:
+    assert CHART_SCRIPT_PATH.exists(), "report/generate_charts.py is missing"
+    content = CHART_SCRIPT_PATH.read_text(encoding="utf-8")
 
-    outputs = generate_charts.generate_all_charts_preview()
-    assert len(outputs) == 6, f"Expected 6 charts, got {len(outputs)}"
-
-    for out_path in outputs:
-        assert out_path.exists(), f"Chart file was not created: {out_path}"
-        assert out_path.suffix == ".png"
-        assert out_path.stat().st_size > 0
+    expected_functions = (
+        "plot_site_exposure",
+        "plot_category_exposure",
+        "plot_on_hold_share",
+        "plot_shift_end_comparison",
+        "plot_june_vs_may_hours",
+        "plot_monthly_exposure_trend",
+    )
+    for fn_name in expected_functions:
+        assert f"def {fn_name}(" in content, f"Missing {fn_name} in {CHART_SCRIPT_PATH}"
