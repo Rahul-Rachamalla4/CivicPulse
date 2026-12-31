@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 from pipeline.ingest import ingest_aefs
+from pipeline.build_warehouse import build_warehouse
 
 
 def main() -> int:
@@ -41,6 +42,16 @@ def run_ingest(args: argparse.Namespace) -> int:
         return 1
 
 
+def run_build(args: argparse.Namespace) -> int:
+    """Build the SQL warehouse tables."""
+    try:
+        build_warehouse(args.db, Path(args.sql_dir))
+        return 0
+    except Exception as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 1
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="CivicPulse pipeline")
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
@@ -50,10 +61,17 @@ if __name__ == "__main__":
     ingest_parser.add_argument("--file", type=str, help="Path to AEFS CSV file (default: first monthly file in data/raw/)")
     ingest_parser.add_argument("--db", type=str, default="data/clean/civicpulse.duckdb", help="Path to DuckDB database")
     
+    # build subcommand
+    build_parser = subparsers.add_parser("build", help="Build SQL warehouse tables from sql/ directory")
+    build_parser.add_argument("--db", type=str, default="data/clean/civicpulse.duckdb", help="Path to DuckDB database")
+    build_parser.add_argument("--sql-dir", type=str, default="sql", help="Directory containing SQL files")
+    
     args = parser.parse_args()
     
     if args.command == "ingest":
         sys.exit(run_ingest(args))
+    elif args.command == "build":
+        sys.exit(run_build(args))
     elif args.command is None:
         # No subcommand: run the original stub
         sys.exit(main())
