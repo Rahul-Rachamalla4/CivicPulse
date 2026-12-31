@@ -5,10 +5,15 @@ from typing import Tuple
 import pandas as pd
 
 REASON_CODES = {
-    "STRUCT_MISSING": "required field is empty",
-    "VALUE_INVALID": "value not in allowed list / wrong type",
-    "SENSE_DATES": "closed date is before opened date",
-    # TODO: add codes from the client's BRD
+    "missing_req_no": "Request number is blank, so the row has no business key.",
+    "bad_raised_on": "Raised-on is blank or matches none of the three accepted timestamp formats.",
+    "bad_completed_on": "Completed-on is present but matches none of the three accepted timestamp formats.",
+    "completed_before_raised": "Completion timestamp is earlier than the raised timestamp.",
+    "duplicate_req_no": "Same request number appears again in this file; first occurrence kept.",
+    # Retired skeleton codes (never emitted):
+    # "STRUCT_MISSING": "required field is empty",
+    # "VALUE_INVALID": "value not in allowed list / wrong type",
+    # "SENSE_DATES": "closed date is before opened date",
 }
 
 
