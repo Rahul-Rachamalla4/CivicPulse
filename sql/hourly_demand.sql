@@ -1,27 +1,30 @@
 -- =============================================================================
 -- hourly_demand.sql
 -- Purpose : Pre-aggregated hourly demand view for the dashboard trend chart.
--- Grain   : One row per hour-bucket × society × category.
+-- Grain   : One row per hour-bucket × site × category.
 -- Inputs  : fact_requests
--- Note    : Only build this table if the BRD / dashboard requires hourly granularity.
+-- Note    : Optional. Only build this table if the BRD / dashboard requires hourly granularity.
 --           If daily is sufficient, use daily_summary.sql instead.
+--           Adapted to use natural text columns (site, category) matching fact_requests schema.
 -- =============================================================================
 
-CREATE TABLE IF NOT EXISTS hourly_demand (
-    hour_bucket    TIMESTAMP NOT NULL,  -- truncated to the hour (e.g. 2024-01-15 09:00:00)
-    society_id     INTEGER,             -- FK → dim_society
-    category_id    INTEGER,             -- FK → dim_category
+CREATE OR REPLACE TABLE hourly_demand (
+    hour_bucket    TIMESTAMP NOT NULL,
+    site           VARCHAR NOT NULL,
+    category       VARCHAR NOT NULL,
     request_count  INTEGER DEFAULT 0,
 
-    PRIMARY KEY (hour_bucket, society_id, category_id)
+    PRIMARY KEY (hour_bucket, site, category)
 );
 
--- Populate / refresh from fact_requests:
--- INSERT INTO hourly_demand
--- SELECT
---     date_trunc('hour', opened_at) AS hour_bucket,
---     society_id,
---     category_id,
---     count(*)                      AS request_count
--- FROM fact_requests
--- GROUP BY 1, 2, 3;
+-- Populate from fact_requests
+INSERT INTO hourly_demand
+SELECT
+    DATE_TRUNC('hour', raised_on) AS hour_bucket,
+    site,
+    category,
+    COUNT(*) AS request_count
+FROM fact_requests
+WHERE raised_on IS NOT NULL
+GROUP BY DATE_TRUNC('hour', raised_on), site, category
+ORDER BY hour_bucket, site, category;
