@@ -59,9 +59,7 @@ Answer:
 - Monthly Penalty Cap: Set per site contract (5% or 10% of the monthly fee) and applies to the site's total monthly penalty across P1-P3 combined, not per priority.
 - Weekly Cut-Off: The weekly report ends on Saturday at 6:00 PM (Monday to Saturday working week). Sunday work rolls into the following week.
 
-<<<<<<< Updated upstream
-Pending: How still-open requests at month-end are counted across Within time/Breaches on the Monthly Site Statement is being confirmed by Col. Rathee.
-=======
+
 Pending: How still-open requests at month-end are counted across Within time/Breaches on the Monthly Site Statement is being confirmed by Col. Rathee.
 
 ---
@@ -105,5 +103,3 @@ Client:
 ## Q: Please get me this by tomorrow that is 27th December 2026.
 Client:
 > I will send the exact site name in writing by the end of tomorrow, 27 December 2026, as it appears on that association's contract. Until then, please keep the site as a setting you can change, not a hard-coded name. The restated view applies only to that one site.
-
->>>>>>> Stashed changes
