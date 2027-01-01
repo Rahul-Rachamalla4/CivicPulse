@@ -185,15 +185,23 @@ python -m pytest -q
 ## Folder structure
 
 ```
-pipeline/      ingest.py, validate.py — loading and checking
-sql/           warehouse table definitions (facts, dimensions, hourly demand)
-metrics/       metric definitions (placeholder)
-dashboard/     Streamlit app stub
-tests/         unit tests (synthetic data only)
-notebooks/     exploration — clear outputs before committing
-data/raw/      raw monthly files  ← NOT in Git
-data/clean/    DuckDB database    ← NOT in Git
-.github/       GitHub Actions CI workflow
+.github/workflows/  ci.yml — GitHub Actions CI workflow
+dashboard/          app.py — Streamlit dashboard
+data/raw/           raw monthly input files (not in Git)
+data/clean/         DuckDB database (not in Git)
+docs/               design.md, open_questions.md
+metrics/            measures.py — shared KPI and SLA definitions
+pipeline/           ingest.py, validate.py, load_all_months.py, build_warehouse.py
+report/             findings.md, generate_charts.py, validate_report.py,
+                    build_report_assets.py, charts/ (6 PNG charts)
+sql/                dim_*.sql, fact_requests.sql, daily_summary.sql,
+                    hourly_demand.sql, findings_queries.sql
+tests/              test_smoke.py, test_pipeline.py, test_load_all_months.py,
+                    test_measures.py, test_findings_queries.py,
+                    test_repeat_load.py, test_sql_warehouse.py
+Dockerfile          container setup
+Makefile            convenience commands
+requirements.txt    Python dependencies
 ```
 
 ---
